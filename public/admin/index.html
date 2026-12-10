@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Carl Skill Sale</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0d0d15;--card:#171724;--border:#2b2b40;--orange:#ff8a1e;--text:#f5f5fa;--muted:#a7a7bd;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:800;font-size:13.5px;padding:9px 16px;transition:.15s}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ok{background:var(--green);color:#052e16}
+  .btn-no{background:#3a1a1d;color:#ff9b9b;border:1px solid #6b282e}
+  .btn-plain{background:#24243a;color:#fff;border:1px solid var(--border)}
+  .btn-primary{background:var(--orange);color:#161006}
+  a{color:var(--orange)}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px}
+  /* login */
+  #login{max-width:380px;margin:14vh auto;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px}
+  #login h1{font-size:21px;margin-bottom:6px}
+  #login p{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  #login input{width:100%;background:#0d0d15;border:1px solid var(--border);border-radius:12px;padding:13px 14px;color:#fff;font-size:15px;font-family:inherit}
+  #login input:focus{outline:none;border-color:var(--orange)}
+  #login button{width:100%;margin-top:14px;padding:13px;background:var(--orange);color:#161006;font-size:15px}
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(13,13,21,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+  .brand{font-weight:900;font-size:17px;display:flex;align-items:center;gap:10px}
+  .brand span{background:var(--orange);color:#161006;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:900}
+  .head-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .chip{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+  .chip.on{border-color:var(--green);color:#86efac}
+  .chip.off{border-color:#6b282e;color:#ff9b9b}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .stat small{color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .stat b{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat.pend b{color:var(--yellow)}
+  .stat.appr b{color:var(--green)}
+  .stat.rev b{color:var(--orange)}
+  /* filters */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .filters input{flex:1;min-width:180px;background:#0d0d15;border:1px solid var(--border);border-radius:999px;padding:10px 16px;color:#fff;font-size:14px;font-family:inherit}
+  .filters input:focus{outline:none;border-color:var(--orange)}
+  .tab{background:transparent;border:1px solid var(--border);color:var(--muted)}
+  .tab.active{background:var(--orange);border-color:var(--orange);color:#161006}
+  /* orders */
+  .order{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:1fr 260px;gap:18px}
+  .order.pending{border-left:4px solid var(--yellow)}
+  .order.approved{border-left:4px solid var(--green)}
+  .order.rejected{border-left:4px solid var(--red)}
+  .o-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .o-id{font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:15px}
+  .badge{font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
+  .badge.pending{background:#3a2f0a;color:#fcd34d}
+  .badge.approved{background:#0f2d1a;color:#86efac}
+  .badge.rejected{background:#3a1418;color:#ff9b9b}
+  .badge.via{background:#1e2a45;color:#93c5fd;text-transform:none;letter-spacing:0}
+  .o-meta{color:var(--muted);font-size:13.5px;display:grid;gap:3px}
+  .o-meta b{color:#fff;font-weight:700}
+  .o-items{margin-top:10px;font-size:13.5px;color:var(--muted)}
+  .o-items div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .o-items .tot{border-top:1px dashed var(--border);margin-top:5px;padding-top:7px;color:#fff;font-weight:900}
+  .o-items .tot b{color:var(--orange)}
+  .hint{font-size:12px;margin-top:8px;padding:7px 11px;border-radius:9px;background:#0d0d15;border:1px solid var(--border);color:var(--muted)}
+  .hint.warn{border-color:#6b4519;color:#ffb26b}
+  .receipt-box{background:#0d0d15;border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .receipt-box img{width:100%;border-radius:8px;max-height:300px;object-fit:contain;background:#000;cursor:zoom-in}
+  .receipt-none{color:var(--muted);font-size:12.5px;text-align:center;padding:24px 8px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions button{flex:1;min-width:90px}
+  .mailinfo{font-size:11.5px;color:var(--muted);margin-top:6px;word-break:break-word}
+  .empty{text-align:center;color:var(--muted);padding:50px 20px;border:1px dashed var(--border);border-radius:16px}
+  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+  #lightbox img{max-width:100%;max-height:100%;border-radius:10px}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#fff;color:#111;font-weight:800;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:100;max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  @media(max-width:820px){
+    .order{grid-template-columns:1fr}
+    .order .side{order:-1}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <h1>🔐 Admin</h1>
+  <p>Carl Skill Sale — order management</p>
+  <input id="pass" type="password" placeholder="Admin password" autocomplete="current-password">
+  <button onclick="login()">Pumasok</button>
+  <p id="loginErr" style="color:#ff9b9b;margin-top:12px;display:none"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" hidden>
+  <header>
+    <div class="wrap">
+      <div class="brand">⚡ Carl Skill Sale <span>ADMIN</span></div>
+      <div class="head-right">
+        <span class="chip" id="chipMail">Mail: —</span>
+        <span class="chip" id="chipSale">Sale: —</span>
+        <span class="chip" id="chipGw">GCash auto: —</span>
+        <button class="btn-plain" onclick="refresh()">↻ Refresh</button>
+        <button class="btn-plain" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="filters">
+      <button class="tab active" data-f="pending" onclick="setFilter('pending')">Pending</button>
+      <button class="tab" data-f="approved" onclick="setFilter('approved')">Approved</button>
+      <button class="tab" data-f="rejected" onclick="setFilter('rejected')">Rejected</button>
+      <button class="tab" data-f="all" onclick="setFilter('all')">Lahat</button>
+      <input id="q" placeholder="Hanapin: pangalan, email, o order code…" oninput="render()">
+    </div>
+
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var TOKEN = sessionStorage.getItem('carlAdminToken') || '';
+var orders = [];
+var stats = {};
+var filter = 'pending';
+
+function $(id){ return document.getElementById(id); }
+function peso(n){ return '₱' + Number(n||0).toLocaleString('en-PH'); }
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({}, opts.headers, { 'X-Admin-Token': TOKEN });
+  return fetch(path, opts).then(function(r){
+    if (r.status === 401) { logout(); throw new Error('Unauthorized'); }
+    return r.json().then(function(j){ return { ok: r.ok, data: j }; });
+  });
+}
+
+function login(){
+  var pass = $('pass').value;
+  fetch('/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: pass })
+  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, data: j }; }); })
+    .then(function(res){
+      if (!res.ok) { $('loginErr').style.display = 'block'; $('loginErr').textContent = res.data.error || 'Mali ang password.'; return; }
+      TOKEN = res.data.token;
+      sessionStorage.setItem('carlAdminToken', TOKEN);
+      boot();
+    });
+}
+function logout(){
+  sessionStorage.removeItem('carlAdminToken');
+  TOKEN = '';
+  $('dash').hidden = true;
+  $('login').style.display = 'block';
+}
+
+function refresh(){
+  return Promise.all([
+    api('/api/admin/orders'),
+    api('/api/admin/stats')
+  ]).then(function(res){
+    if (res[0].ok) orders = res[0].data.orders || [];
+    if (res[1].ok) stats = res[1].data || {};
+    renderStats();
+    render();
+  }).catch(function(){});
+}
+
+function renderStats(){
+  var s = stats;
+  $('stats').innerHTML =
+    '<div class="stat"><small>Total orders</small><b>' + (s.total||0) + '</b></div>' +
+    '<div class="stat pend"><small>Pending</small><b>' + (s.pending||0) + '</b></div>' +
+    '<div class="stat appr"><small>Approved</small><b>' + (s.approved||0) + '</b></div>' +
+    '<div class="stat rev"><small>Revenue</small><b>' + peso(s.revenue) + '</b></div>';
+
+  var cm = $('chipMail');
+  cm.textContent = 'Mail: ' + (s.mailMode === 'smtp' ? 'SMTP (live)' : 'LOG (dev)');
+  cm.className = 'chip ' + (s.mailMode === 'smtp' ? 'on' : 'off');
+  cm.title = s.mailMode === 'smtp'
+    ? 'Totoong email ang ipinapadala sa mga customer.'
+    : 'Dev mode: nasa data/outbox/ ang mga email. Palitan ang MAIL_MODE=smtp sa .env para totoong ipadala.';
+
+  var cs = $('chipSale');
+  cs.textContent = 'Sale: ' + (s.sale && s.sale.live ? 'LIVE' : 'closed');
+  cs.className = 'chip ' + (s.sale && s.sale.live ? 'on' : 'off');
+
+  var cg = $('chipGw');
+  cg.textContent = 'GCash auto: ' + (s.gateway ? 'ON' : 'OFF');
+  cg.className = 'chip ' + (s.gateway ? 'on' : 'off');
+  cg.title = s.gateway
+    ? 'Automatic ang approval via PayMongo webhook.'
+    : 'Manual approval. Mag-set ng PAYMONGO_* sa .env para maging automatic.';
+}
+
+function setFilter(f){
+  filter = f;
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.f === f); });
+  render();
+}
+
+function render(){
+  var q = ($('q').value || '').toLowerCase().trim();
+  var list = orders.filter(function(o){
+    if (filter !== 'all' && o.status !== filter) return false;
+    if (!q) return true;
+    return (o.id + ' ' + o.name + ' ' + o.email + ' ' + (o.gcashRef||'')).toLowerCase().indexOf(q) > -1;
+  });
+
+  if (!list.length){
+    $('list').innerHTML = '<div class="empty">' +
+      (filter === 'pending' ? '✅ Wala nang pending — malinis na ang inbox mo.' : 'Walang order na tugma.') + '</div>';
+    return;
+  }
+
+  $('list').innerHTML = list.map(card).join('');
+}
+
+function card(o){
+  var when = new Date(o.createdAt).toLocaleString('en-PH', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  var items = (o.items||[]).map(function(it){
+    return '<div><span>' + esc(it.name) + '</span><span>' + peso(it.price) + '</span></div>';
+  }).join('');
+  var receipt = o.receiptUrl
+    ? (/^image\//.test(o.receipt && o.receipt.mime)
+        ? '<img src="' + o.receiptUrl + '?token=' + encodeURIComponent(TOKEN) + '" alt="Receipt" onclick="lightbox(this.src)">'
+        : '<a class="btn-plain" style="text-align:center;padding:12px;border-radius:10px" href="' + o.receiptUrl + '?token=' + encodeURIComponent(TOKEN) + '" target="_blank">📄 Buksan ang PDF</a>')
+    : '<div class="receipt-none">Walang receipt na naka-upload</div>';
+
+  var mailInfo = '';
+  if (o.customerEmail){
+    mailInfo = '<div class="mailinfo">📧 ' +
+      (o.customerEmail.ok ? 'Naipadala na sa customer' : '⚠️ Hindi naipadala') +
+      ' — ' + new Date(o.customerEmail.sentAt).toLocaleString('en-PH', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) +
+      (o.customerEmail.mode === 'log' ? ' <b>(dev: data/outbox/)</b>' : '') +
+      (o.customerEmail.error ? ' · ' + esc(o.customerEmail.error) : '') + '</div>';
+  }
+
+  var actions;
+  if (o.status === 'pending'){
+    actions = '<button class="btn-ok" onclick="approve(\'' + o.id + '\', this)">✅ Approve & email</button>' +
+              '<button class="btn-no" onclick="reject(\'' + o.id + '\', this)">✖ Reject</button>';
+  } else if (o.status === 'approved'){
+    actions = '<button class="btn-plain" onclick="undo(\'' + o.id + '\', this)">↩ Ibalik sa pending</button>';
+  } else {
+    actions = '<button class="btn-plain" onclick="undo(\'' + o.id + '\', this)">↩ Ibalik sa pending</button>';
+  }
+
+  return '<div class="order ' + o.status + '">' +
+    '<div class="main">' +
+      '<div class="o-top">' +
+        '<span class="o-id">' + esc(o.id) + '</span>' +
+        '<span class="badge ' + o.status + '">' + o.status + '</span>' +
+        (o.verifiedVia === 'gateway' ? '<span class="badge via">auto-verified</span>' : '') +
+        '<span style="color:#6d6d85;font-size:12px">' + when + '</span>' +
+      '</div>' +
+      '<div class="o-meta">' +
+        '<div><b>' + esc(o.name) + '</b> · ' + esc(o.email) + '</div>' +
+        '<div>GCash ref: <b>' + esc(o.gcashRef || '—') + '</b></div>' +
+      '</div>' +
+      '<div class="o-items">' + items +
+        '<div class="tot"><span>Total</span><b>' + peso(o.amount) + '</b></div>' +
+      '</div>' +
+      '<div class="hint' + (o.reconHint && o.reconHint.indexOf('ready') > -1 ? '' : ' warn') + '">🔎 ' + esc(o.reconHint || '') +
+        (o.status === 'pending' ? ' — i-check ang resibo sa GCash app bago mag-approve.' : '') + '</div>' +
+      '<div class="actions" style="margin-top:12px">' + actions + '</div>' +
+      mailInfo +
+    '</div>' +
+    '<div class="side"><div class="receipt-box">' + receipt + '</div></div>' +
+  '</div>';
+}
+
+function approve(id, btn){
+  if (!confirm('I-approve ang ' + id + '?\n\nAUTOMATIC na ipapadala ang email na may download links sa customer.')) return;
+  btn.disabled = true;
+  btn.textContent = '⏳ Nagpapadala...';
+  api('/api/admin/orders/' + encodeURIComponent(id) + '/approve', { method: 'POST' })
+    .then(function(res){
+      if (!res.ok){ toast(res.data.error || 'Hindi na-approve'); btn.disabled = false; btn.textContent = '✅ Approve & email'; return; }
+      var m = res.data.mail || {};
+      toast(m.ok ? '✅ Approved — naipadala ang email sa customer' : '✅ Approved — pero bigo ang email (' + (m.error||'check outbox') + ')');
+      refresh();
+    }).catch(function(){ btn.disabled = false; btn.textContent = '✅ Approve & email'; });
+}
+
+function reject(id, btn){
+  var reason = prompt('Dahilan ng reject (ipapadala sa customer):', 'Hindi ma-verify ang bayad. Pakisend ang malinaw na screenshot ng GCash receipt.');
+  if (reason === null) return;
+  btn.disabled = true;
+  api('/api/admin/orders/' + encodeURIComponent(id) + '/reject', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: reason })
+  }).then(function(res){
+    if (!res.ok){ toast('Hindi na-reject'); btn.disabled = false; return; }
+    toast('✖ Rejected — na-email ang customer');
+    refresh();
+  }).catch(function(){ btn.disabled = false; });
+}
+
+function undo(id, btn){
+  btn.disabled = true;
+  api('/api/admin/orders/' + encodeURIComponent(id) + '/undo', { method: 'POST' })
+    .then(function(){ toast('↩ Binalik sa pending'); refresh(); })
+    .catch(function(){ btn.disabled = false; });
+}
+
+function lightbox(src){
+  var d = document.createElement('div');
+  d.id = 'lightbox';
+  d.innerHTML = '<img src="' + src + '" alt="Receipt">';
+  d.onclick = function(){ d.remove(); };
+  document.body.appendChild(d);
+}
+
+function boot(){
+  $('login').style.display = 'none';
+  $('dash').hidden = false;
+  refresh();
+  setInterval(refresh, 20000);
+}
+
+if (TOKEN){
+  boot();
+} else {
+  $('pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') login(); });
+}
+</script>
+</body>
+</html>

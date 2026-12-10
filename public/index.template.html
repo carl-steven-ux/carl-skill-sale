@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl Skill Sale — Cartoon video skills para kay Claude</title>
+<meta name="description" content="Skill Package ₱100 at bago: Stickman 3D Premium ₱359. Bayad via GCash, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0d0d15">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carl Skill Sale — Cartoon video skills para kay Claude">
+<meta property="og:description" content="Skill Package ₱100 · BAGO: Stickman 3D Premium ₱359. Bayad via GCash, file via email.">
+<meta name="twitter:card" content="summary_large_image">
+<!--FONTS_AND_STYLES-->
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="page">
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-img logo-nav" role="img" aria-label="Carl Skill Sale logo"></div>
+      <span>CARL SKILL SALE</span>
+      <span class="logo-badge" id="priceBadge">₱100 LANG</span>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btnEn" onclick="setLang('en')">EN</button>
+        <button type="button" id="btnTl" class="active" onclick="setLang('tl')">TL</button>
+      </div>
+      <a class="btn btn-primary" href="#bumili" data-tl="Bumili Ngayon →" data-en="Buy Now →">Bumili Ngayon →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ MEGA SALE ============ -->
+<section class="mega-sale" id="megaSale" aria-label="Mega sale" hidden>
+  <div class="wrap">
+    <div class="sale-copy">
+      <div class="sale-eyebrow" data-tl="⚡ 10-ORAS NA MEGA SALE" data-en="⚡ 10-HOUR MEGA SALE">⚡ 10-ORAS NA MEGA SALE</div>
+      <div class="sale-title"><span data-tl="Skill Package" data-en="Skill Package">Skill Package</span> <s>₱150</s> <strong>₱100</strong></div>
+    </div>
+    <div class="sale-slots"><b>5</b><span data-tl="CUSTOMERS LANG" data-en="CUSTOMERS ONLY">CUSTOMERS LANG</span></div>
+    <div class="countdown-wrap">
+      <div class="countdown-label" id="countdownLabel" data-tl="Matatapos sa" data-en="Ends in">Matatapos sa</div>
+      <div class="countdown" aria-live="polite">
+        <div class="time-box"><b id="saleHours">10</b><small data-tl="ORAS" data-en="HRS">ORAS</small></div><i class="time-sep">:</i>
+        <div class="time-box"><b id="saleMinutes">00</b><small data-tl="MIN" data-en="MIN">MIN</small></div><i class="time-sep">:</i>
+        <div class="time-box"><b id="saleSeconds">00</b><small data-tl="SEG" data-en="SEC">SEG</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="logo-img logo-hero" role="img" aria-label="Carl Skill Sale logo"></div>
+    <span class="pill" id="salePill" data-tl="🔥 Promo — Limitado lang" data-en="🔥 Promo — Limited time">🔥 Promo — Limitado lang</span>
+    <h1><span data-tl="Gumawa ng" data-en="Make a">Gumawa ng</span> <span class="accent" data-tl="cartoon video" data-en="cartoon video">cartoon video</span><br><span data-tl="sa 4 na madaling hakbang" data-en="in 4 easy steps">sa 4 na madaling hakbang</span></h1>
+    <p data-tl="Skill files para kay Claude. Bayad via GCash, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve." data-en="Skill files for Claude. Pay via GCash, upload your receipt, and we automatically email your file once it's approved.">Skill files para kay Claude. Bayad via GCash, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#produkto" data-tl="🛒 Tingnan ang mga produkto" data-en="🛒 See the products">🛒 Tingnan ang mga produkto</a>
+      <a class="btn" href="#paano" data-tl="Paano gamitin?" data-en="How to use?">Paano gamitin?</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PRODUCTS ============ -->
+<section class="section" id="produkto">
+  <div class="wrap">
+    <h2 data-tl="Pumili ng skill" data-en="Choose your skill">Pumili ng skill</h2>
+    <p class="sub" data-tl="Isang bayad lang sa bawat skill — walang subscription. Pwede pumili ng dalawa." data-en="One-time payment per skill — no subscription. You can pick both.">Isang bayad lang sa bawat skill — walang subscription. Pwede pumili ng dalawa.</p>
+
+    <div class="product-grid" id="productGrid">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+
+    <div class="cart-bar" id="cartBar" hidden>
+      <div class="cart-info">
+        <span data-tl="Napili:" data-en="Selected:">Napili:</span>
+        <b id="cartItems">—</b>
+        <span class="cart-total" id="cartTotal">₱0</span>
+      </div>
+      <a class="btn btn-primary" href="#bumili" data-tl="Mag-order na →" data-en="Checkout →">Mag-order na →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAANO ============ -->
+<section class="section" id="paano">
+  <div class="wrap">
+    <h2 data-tl="Paano gamitin: 4 na hakbang" data-en="How to use: 4 steps">Paano gamitin: 4 na hakbang</h2>
+    <p class="sub" data-tl="Isang beses mo lang gagawin ang hakbang 1 at 2." data-en="You'll only do steps 1 and 2 once.">Isang beses mo lang gagawin ang hakbang 1 at 2.</p>
+
+    <div class="paano-grid">
+      <div class="paano-video-col">
+        <div class="paano-video" id="paanoVideoBox">
+          <video id="tutorialVideo" poster="" playsinline preload="none" disablepictureinpicture controlsList="nodownload"></video>
+          <div class="paano-fallback" id="paanoFallback">
+            <div class="poster-art">
+              <div class="poster-glow"></div>
+              <div class="poster-steps">
+                <span>1</span><span>2</span><span>3</span><span>4</span>
+              </div>
+              <div class="poster-title">CARL<br>SKILL<br>SALE</div>
+              <div class="poster-sub" data-tl="GANITO KADALI" data-en="THIS EASY">GANITO KADALI</div>
+            </div>
+            <div class="tv-badge" data-tl="TUTORIAL" data-en="TUTORIAL">TUTORIAL</div>
+            <div class="tv-watermark">CARL SKILL SALE</div>
+            <div class="fallback-inner">
+              <div class="fallback-icon">▶</div>
+              <div class="fallback-title" data-tl="Panoorin ang tutorial" data-en="Watch the tutorial">Panoorin ang tutorial</div>
+              <div class="fallback-sub" data-tl="Video sandaling darating." data-en="Video coming shortly.">Video sandaling darating.</div>
+            </div>
+          </div>
+          <div class="paano-controls">
+            <button id="paanoPlayBtn" type="button" aria-label="Play or pause">▶</button>
+            <span id="paanoTime">0:00 / 0:00</span>
+            <span style="flex:1"></span>
+            <button id="paanoMuteBtn" type="button" aria-label="Mute or unmute">🔊</button>
+            <button id="paanoFsBtn" type="button" aria-label="Fullscreen">⛶</button>
+          </div>
+          <div class="paano-progress" id="paanoProgress"><div id="paanoProgressBar"></div></div>
+        </div>
+      </div>
+
+      <div class="step-list">
+        <div class="step-card"><div class="num">1</div><div>
+          <h3 data-tl="Kunin ang skill" data-en="Get the skill">Kunin ang skill</h3>
+          <p data-tl="Magbayad, i-upload ang resibo, at automatic naming ipapadala ang skill file sa email mo pag na-approve ang bayad." data-en="Pay, upload your receipt, and we automatically email the skill file once your payment is approved.">Magbayad, i-upload ang resibo, at automatic naming ipapadala ang skill file sa email mo pag na-approve ang bayad.</p>
+        </div></div>
+
+        <div class="step-card"><div class="num">2</div><div>
+          <h3 data-tl="I-add kay Claude" data-en="Add it to Claude">I-add kay Claude</h3>
+          <p><span data-tl="Sa Claude app:" data-en="In the Claude app:">Sa Claude app:</span><br><span class="kbd">Menu ≡ › Customize › Skills › +</span><br>
+          <span data-tl="Piliin ang file, tapos i-ON. Siguraduhin ding naka-ON ang code execution sa:" data-en="Pick the file, then turn it ON. Also make sure code execution is ON in:">Piliin ang file, tapos i-ON. Siguraduhin ding naka-ON ang code execution sa:</span><br>
+          <span class="kbd">Settings › Capabilities</span></p>
+        </div></div>
+
+        <div class="step-card"><div class="num">3</div><div>
+          <h3 data-tl="Script at voice over" data-en="Script and voice over">Script at voice over</h3>
+          <p data-tl="Bagong chat, tapos i-type:" data-en="Start a new chat, then type:">Bagong chat, tapos i-type:</p>
+          <div class="prompt-box">
+            <b data-tl="Gawan mo ako ng 60-second script para sa cartoon short tungkol sa …" data-en="Make me a 60-second script for a cartoon short about …">Gawan mo ako ng 60-second script para sa cartoon short tungkol sa …</b>
+            <button class="mini-btn" type="button" data-tl="Kopyahin" data-en="Copy" data-copy-tl="Gawan mo ako ng 60-second script para sa cartoon short tungkol sa …" data-copy-en="Make me a 60-second script for a cartoon short about …" onclick="copyPrompt(this)">Kopyahin</button>
+          </div>
+          <p style="margin-top:10px" data-tl="I-paste ang script sa ElevenLabs (o i-record ang sarili mong boses), tapos i-download ang MP3." data-en="Paste the script into ElevenLabs (or record your own voice), then download the MP3.">I-paste ang script sa ElevenLabs (o i-record ang sarili mong boses), tapos i-download ang MP3.</p>
+        </div></div>
+
+        <div class="step-card"><div class="num">4</div><div>
+          <h3 data-tl="Gawin ang video" data-en="Make the video">Gawin ang video</h3>
+          <p data-tl="Bagong chat ulit. I-attach ang MP3, i-paste ang script, at i-type:" data-en="Start a new chat again. Attach the MP3, paste the script, and type:">Bagong chat ulit. I-attach ang MP3, i-paste ang script, at i-type:</p>
+          <div class="prompt-box">
+            <b data-tl="Gawin mo itong video gamit ang skill na ito." data-en="Make this video using this skill.">Gawin mo itong video gamit ang skill na ito.</b>
+            <button class="mini-btn" type="button" data-tl="Kopyahin" data-en="Copy" data-copy-tl="Gawin mo itong video gamit ang skill na ito." data-copy-en="Make this video using this skill." onclick="copyPrompt(this)">Kopyahin</button>
+          </div>
+          <p style="margin-top:10px" data-tl="Hintayin matapos, tapos i-save ang video at i-post." data-en="Wait for it to finish, then save the video and post it.">Hintayin matapos, tapos i-save ang video at i-post.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="alert" data-tl="Kailangan mo lang: Claude app na may paid plan, at ang script at voice over mo. May tanong? Mag-email lang sa amin." data-en="You only need: the Claude app with a paid plan, plus your script and voice over. Questions? Just email us.">Kailangan mo lang: Claude app na may paid plan, at ang script at voice over mo. May tanong? Mag-email lang sa amin.</div>
+  </div>
+</section>
+
+<!-- ============ BUY ============ -->
+<section class="section" id="bumili">
+  <div class="wrap">
+    <h2 data-tl="Bumili sa 3 hakbang" data-en="Buy in 3 steps">Bumili sa 3 hakbang</h2>
+    <p class="sub" data-tl="Magbayad, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve ang bayad." data-en="Pay, upload your receipt, and we'll automatically email your file once the payment is approved.">Magbayad, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve ang bayad.</p>
+
+    <div class="buy-grid">
+      <!-- STEP 1: PAY -->
+      <div class="panel">
+        <h3><span class="num">1</span> <span id="payHeading">Magbayad</span></h3>
+
+        <div class="pay-summary" id="paySummary"></div>
+
+        <div class="detail-row"><label>GCash number</label><div class="detail-val"><b>0981 352 0736</b><button class="mini-btn" type="button" data-tl="Kopyahin" data-en="Copy" onclick="copyText('09813520736')">Kopyahin</button></div></div>
+        <div class="detail-row"><label data-tl="Pangalan" data-en="Name">Pangalan</label><div class="detail-val"><b>CA*L ST***N M.</b><button class="mini-btn" type="button" data-tl="Kopyahin" data-en="Copy" onclick="copyText('CA*L ST***N M.')">Kopyahin</button></div></div>
+
+        <p class="note" id="gcashInstructions">Sa GCash: Send Money, ilagay ang number at ang halaga, at isulat ang order code sa message.</p>
+
+        <div class="pay-code-box">
+          <div>
+            <div class="pay-code-label" data-tl="Isulat ito sa GCash message" data-en="Put this in the GCash message">Isulat ito sa GCash message</div>
+            <div class="pay-code" id="orderCodeDisplay">CSV-••••••</div>
+          </div>
+          <button class="mini-btn" type="button" id="copyCodeBtn" data-tl="Kopyahin" data-en="Copy" onclick="copyOrderCode()">Kopyahin</button>
+        </div>
+
+        <button class="btn btn-gcash" type="button" id="gcashCheckoutBtn" hidden onclick="startGatewayCheckout()">
+          <span data-tl="💳 Bayad via GCash (automatic)" data-en="💳 Pay via GCash (automatic)">💳 Bayad via GCash (automatic)</span>
+        </button>
+        <p class="note gateway-note" id="gatewayNote" hidden data-tl="Kapag dumaan ka sa automatic GCash checkout, hindi mo na kailangang mag-upload ng resibo — automatic ka nang ma-a-approve." data-en="If you use the automatic GCash checkout, you don't need to upload a receipt — you'll be approved automatically.">Kapag dumaan ka sa automatic GCash checkout, hindi mo na kailangang mag-upload ng resibo — automatic ka nang ma-a-approve.</p>
+      </div>
+
+      <!-- STEP 2 + 3: DETAILS + RECEIPT + SEND -->
+      <div class="panel">
+        <h3><span class="num">2</span> <span data-tl="Ilagay ang detalye at resibo" data-en="Enter details and receipt">Ilagay ang detalye at resibo</span></h3>
+
+        <label class="field" for="fName" data-tl="Pangalan" data-en="Name">Pangalan</label>
+        <input id="fName" autocomplete="name" placeholder="John Doe" data-tl-ph="John Doe" data-en-ph="John Doe">
+
+        <label class="field" for="fEmail" data-tl="Email (dito namin ipapadala ang file)" data-en="Email (we'll send the file here)">Email (dito namin ipapadala ang file)</label>
+        <input id="fEmail" type="email" autocomplete="email" placeholder="john@email.com" data-tl-ph="john@email.com" data-en-ph="john@email.com">
+
+        <label class="field" for="fRef" data-tl="Reference number ng bayad" data-en="Payment reference number">Reference number ng bayad</label>
+        <input id="fRef" placeholder="Mula sa resibo ng GCash" data-tl-ph="Mula sa resibo ng GCash" data-en-ph="From your GCash receipt">
+
+        <label class="field" data-tl="Resibo (screenshot o PDF ng bayad)" data-en="Receipt (screenshot or PDF of payment)">Resibo (screenshot o PDF ng bayad)</label>
+        <label class="upload-box" id="uploadBox" for="fReceipt">
+          <input id="fReceipt" type="file" accept="image/*,application/pdf" class="visually-hidden">
+          <div class="upload-inner" id="uploadInner">
+            <div class="upload-icon">📎</div>
+            <div class="upload-title" data-tl="I-tap para mag-upload ng resibo" data-en="Tap to upload your receipt">I-tap para mag-upload ng resibo</div>
+            <div class="upload-hint" data-tl="JPG, PNG, WEBP o PDF — max 8MB" data-en="JPG, PNG, WEBP or PDF — max 8MB">JPG, PNG, WEBP o PDF — max 8MB</div>
+          </div>
+          <img id="receiptPreview" class="receipt-preview" alt="" hidden>
+        </label>
+
+        <h3 style="margin-top:26px"><span class="num">3</span> <span data-tl="I-send ang order mo" data-en="Send your order">I-send ang order mo</span></h3>
+        <div class="order-preview" id="orderPreview"></div>
+
+        <button class="btn btn-primary btn-send" type="button" id="submitOrderBtn" onclick="submitOrder()">
+          <span data-tl="✅ I-send ang order" data-en="✅ Send my order">✅ I-send ang order</span>
+        </button>
+        <p class="note" data-tl="Pag na-approve ang bayad mo, automatic kang makakatanggap ng email na may download link. Karaniwang wala pang 1 oras kapag umaga." data-en="Once your payment is approved, you automatically get an email with the download link. Usually under 1 hour during the day.">Pag na-approve ang bayad mo, automatic kang makakatanggap ng email na may download link. Karaniwang wala pang 1 oras kapag umaga.</p>
+      </div>
+    </div>
+
+    <div class="status-card" id="statusCard" hidden></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo-img logo-nav" style="margin:0 auto 12px" role="img" aria-label="Carl Skill Sale logo"></div>
+    <span>⚡ Carl Skill Sale — skill files for Claude</span><br>
+    <span data-tl="File via email • Automatic kapag na-approve ang bayad" data-en="File via email • Automatic once payment is approved">File via email • Automatic kapag na-approve ang bayad</span>
+    <div class="foot-links"><a href="/admin" data-tl="Admin" data-en="Admin">Admin</a></div>
+  </div>
+</footer>
+</div>
+
+<div class="mobile-buy" id="mobileBuy">
+  <div class="mb-inner">
+    <div class="mb-price">
+      <span data-tl="Total" data-en="Total">Total</span>
+      <b id="mbPrice">₱0</b>
+    </div>
+    <a class="btn btn-primary" href="#bumili" data-tl="Mag-order →" data-en="Checkout →">Mag-order →</a>
+  </div>
+</div>
+
+<div id="toast">✅ Na-copy na!</div>
+<!--SCRIPTS-->
+</body>
+</html>

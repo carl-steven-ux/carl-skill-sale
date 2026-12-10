@@ -1,0 +1,77 @@
+==========================================
+  CARL SKILL SALE — PAANO PATAKBUHIN
+==========================================
+
+BABALA: Hindi ito pwedeng i-double-click ang index.html.
+May server ito — kailangan ng Node.js.
+
+------------------------------------------
+HAKBANG 1 — I-INSTALL ANG NODE.JS
+------------------------------------------
+1. Pumunta sa:  https://nodejs.org
+2. I-download ang "LTS" version (yung berde)
+3. I-install — Next, Next, Install lang
+
+------------------------------------------
+HAKBANG 2 — PATAKBUHIN
+------------------------------------------
+I-double-click lang ang  START.bat
+(Unang beses: matagal ng konti kasi nag-iinstall)
+
+Pag bumukas ang browser:
+   WEBSITE :  http://localhost:3000
+   ADMIN   :  http://localhost:3000/admin
+
+Password ng admin = ADMIN_TOKEN sa .env
+(default: carl-admin-2026 — PALITAN ITO)
+
+------------------------------------------
+HAKBANG 3 — PALITAN ANG PASSWORD
+------------------------------------------
+Buksan ang .env gamit ang Notepad.
+Hanapin:
+   ADMIN_TOKEN=carl-admin-2026
+Palitan ng sarili mong password. I-save.
+
+------------------------------------------
+HAKBANG 4 — I-ON ANG TOTOONG EMAIL
+------------------------------------------
+1. Gmail > Security > 2-Step Verification (i-ON)
+2. Gmail > Security > App passwords > gumawa
+3. Kopyahin ang 16-character code
+4. Sa .env, palitan:
+
+   MAIL_MODE=smtp
+   SMTP_USER=clipscarl43@gmail.com
+   SMTP_PASS=abcdefghijklmnop
+
+   (alisin ang mga space sa code)
+
+5. I-restart: isara ang itim na window, tapos
+   i-double-click ulit ang START.bat
+6. Sa /admin, dapat "Mail: SMTP (live)" na
+
+------------------------------------------
+HAKBANG 5 — ILAGAY ANG TOTOONG FILES
+------------------------------------------
+Palitan ang laman ng "files" folder:
+
+   files\skill-package.zip
+   files\stickman-3d.zip
+   files\stickman-3d-templates.zip
+
+------------------------------------------
+BABALA SA FILE:///
+------------------------------------------
+Ang file:///C:/.../index.html/admin  ay HINDI gumagana.
+Walang "/admin" sa file path — ito ay website address.
+
+TAMA:  http://localhost:3000/admin
+MALI:  file:///C:/.../index.html/admin
+
+------------------------------------------
+PARA MAGING LIVE SA INTERNET
+------------------------------------------
+Ang localhost ay para lang sa computer mo.
+Para mabuksan ng customers, kailangan i-deploy
+sa Railway / Render. Tingnan ang README.md.
