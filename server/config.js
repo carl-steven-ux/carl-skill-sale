@@ -80,7 +80,10 @@ const MAIL = {
     secure: String(process.env.SMTP_SECURE || 'true') === 'true',
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || ''
-  }
+  },
+  /* HTTPS email API — hindi kayang harangan ng Railway (walang SMTP port) */
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  brevoSender: process.env.BREVO_SENDER || process.env.STORE_EMAIL || ''
 };
 
 /* ============ GCASH AUTO-VERIFY (PayMongo) ============ */
