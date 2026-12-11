@@ -25,10 +25,11 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, PATHS } = require('./config');
+const { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, GOOGLE, PATHS } = require('./config');
 const store = require('./store');
 const mailer = require('./mailer');
 const gcash = require('./gcash');
+const sheets = require('./googlesheet');
 
 store.ensure();
 
@@ -147,6 +148,7 @@ app.get('/api/sale', (req, res) => {
     openHour: SALE.openHour,
     lengthHours: SALE.lengthHours,
     gateway: gcash.gatewayReady(),
+    googleBackup: sheets.gasReady(),
     store: { brand: STORE.brand, email: STORE.email, gcashNumber: STORE.gcashNumber, gcashName: STORE.gcashName }
   });
 });
@@ -213,6 +215,31 @@ app.post('/api/orders', (req, res) => {
       };
       await store.create(order);
 
+      /* ===== SAVE DIN SA GOOGLE SHEET + DRIVE =====
+         Ito ang kapalit ng Railway Volume — hindi mawawala kahit
+         mag-restart o madelete ang server. */
+      if (sheets.gasReady()) {
+        try {
+          const buf = fs.readFileSync(req.file.path);
+          const b64 = buf.toString('base64');
+          const result = await sheets.appendOrder(
+            order, b64, req.file.mimetype, req.file.originalname
+          );
+          if (result.ok) {
+            await store.update(order.id, {
+              sheetRow: result.row || null,
+              receiptDriveUrl: result.driveUrl || null,
+              backedUp: 'google'
+            });
+          } else {
+            console.warn('[sheets] backup failed:', result.error);
+            await store.update(order.id, { backedUp: 'local-only', backupError: result.error });
+          }
+        } catch (e) {
+          console.warn('[sheets]', e.message);
+        }
+      }
+
       /* notify store owner */
       const adminMsg = mailer.renderAdminNewOrder(order, 'manual');
       mailer.send({ to: STORE.email, subject: adminMsg.subject, html: adminMsg.html, text: adminMsg.text })
@@ -237,14 +264,88 @@ app.post('/api/orders', (req, res) => {
   });
 });
 
+/**
+ * Hinahanap ang file ng produkto sa files/ folder — kahit ANO ang pangalan.
+ * Kaya hindi mo kailangang i-rename ang mga kit mo:
+ *   "Standard Kit.zip"  -> awtomatikong makikita para sa Standard Kit
+ *   "Premium Kit.zip"   -> awtomatikong makikita para sa Premium Kit
+ *
+ * Priority: eksaktong pangalan muna, tapos keyword search.
+ */
+const FILE_RULES = {
+  'skill-package': {
+    label: 'Standard Kit (zip)',
+    exact: ['skill-package.zip', 'standard-kit.zip', 'standard kit.zip'],
+    keywords: ['standard', 'skill', 'basic']
+  },
+  'stickman-3d': {
+    label: 'Premium Kit (zip)',
+    exact: ['stickman-3d.zip', 'premium-kit.zip', 'premium kit.zip'],
+    keywords: ['premium', 'stickman', 'pro']
+  },
+  'stickman-3d-templates': {
+    label: 'Template pack',
+    exact: ['stickman-3d-templates.zip'],
+    keywords: ['template', 'templates']
+  }
+};
+
+function listFiles() {
+  try {
+    return fs.readdirSync(PATHS.files).filter(f => !f.startsWith('.'));
+  } catch (e) {
+    return [];
+  }
+}
+
+function findFile(productId) {
+  const rule = FILE_RULES[productId];
+  if (!rule) return null;
+  const files = listFiles();
+  const lower = files.map(f => ({ raw: f, low: f.toLowerCase() }));
+
+  /* 1) eksaktong pangalan */
+  for (const want of rule.exact) {
+    const hit = lower.find(f => f.low === want);
+    if (hit) return hit.raw;
+  }
+  /* 2) case-insensitive, may underscore/space variations */
+  for (const want of rule.exact) {
+    const norm = want.replace(/[-_ ]/g, '');
+    const hit = lower.find(f => f.low.replace(/[-_ ]/g, '') === norm);
+    if (hit) return hit.raw;
+  }
+  /* 3) keyword matching (pinaka-malaya) */
+  for (const kw of rule.keywords) {
+    const hit = lower.find(f => f.low.includes(kw) && /\.(zip|rar|7z|pdf)$/.test(f.low));
+    if (hit) return hit.raw;
+  }
+  return null;
+}
+
+function fileUrl(name) {
+  return '/files/' + encodeURIComponent(name);
+}
+
 function defaultDeliveryLinks(items) {
   const out = [];
+  const used = new Set();
+
   for (const it of items) {
-    if (it.id === 'skill-package') {
-      out.push({ label: 'Skill Package (zip)', url: '/files/skill-package.zip' });
+    const rule = FILE_RULES[it.id];
+    if (!rule) continue;
+
+    const file = findFile(it.id);
+    if (file && !used.has(file)) {
+      used.add(file);
+      out.push({ label: rule.label, url: fileUrl(file) });
     } else if (it.id === 'stickman-3d') {
-      out.push({ label: 'Stickman 3D Premium (zip)', url: '/files/stickman-3d.zip' });
-      out.push({ label: 'Stickman 3D template pack', url: '/files/stickman-3d-templates.zip' });
+      /* template pack bilang extra, kung meron */
+      const tpl = findFile('stickman-3d-templates');
+      if (tpl && !used.has(tpl)) {
+        used.add(tpl);
+        out.push({ label: FILE_RULES['stickman-3d-templates'].label, url: fileUrl(tpl) });
+      }
     }
   }
   return out;
@@ -344,6 +445,13 @@ async function approveOrder(id, opts = {}) {
     notes: [o.notes, opts.note].filter(Boolean).join(' | ')
   });
 
+  /* i-update din ang status sa Google Sheet */
+  if (sheets.gasReady()) {
+    sheets.updateOrderStatus(updated.id, 'approved', {
+      approvedAt: updated.approvedAt
+    }).catch(e => console.warn('[sheets] status sync:', e.message));
+  }
+
   /* AUTO-SEND SA CUSTOMER */
   const msg = mailer.renderCustomerApproved(updated);
   const sent = await mailer.send({ to: updated.email, subject: msg.subject, html: msg.html, text: msg.text });
@@ -404,7 +512,7 @@ app.post('/api/admin/orders/:id/undo', requireAdmin, async (req, res) => {
 
 /* ================= ADMIN READ ================= */
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
-  res.json({ ...store.stats(), sale: saleState(), mailMode: MAIL.mode, gateway: gcash.gatewayReady() });
+  res.json({ ...store.stats(), sale: saleState(), mailMode: MAIL.mode, gateway: gcash.gatewayReady(), googleBackup: sheets.gasReady() });
 });
 
 app.get('/api/admin/orders', requireAdmin, (req, res) => {

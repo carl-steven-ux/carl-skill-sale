@@ -12,11 +12,11 @@ const root = path.join(__dirname, '..');
 const PRODUCTS = {
   'skill-package': {
     id: 'skill-package',
-    name: 'Skill Package',
-    subtitle: 'Cartoon video skill para kay Claude',
+    name: 'Standard Kit',
+    subtitle: 'Standard cartoon animation kit para kay Claude',
     regular: 150,
     sale: 100,
-    deliveryNote: 'Skill file via email',
+    deliveryNote: 'Standard Kit file via email',
     features: [
       '4 na hakbang lang — isang beses mong gagawin ang hakbang 1 at 2',
       'Claude ang gagawa ng buong cartoon: 3D world, camera, lip-sync, tunog',
@@ -26,11 +26,11 @@ const PRODUCTS = {
   },
   'stickman-3d': {
     id: 'stickman-3d',
-    name: 'Stickman 3D — Premium Quality',
-    subtitle: 'Premium stickman animation skill para kay Claude',
+    name: 'Premium Kit',
+    subtitle: 'Premium quality animation kit para kay Claude',
     regular: 359,
     sale: null,           // walang sale — fixed price
-    deliveryNote: 'Premium skill file + template pack via email',
+    deliveryNote: 'Premium Kit file + templates via email',
     badge: 'NEW',
     features: [
       'Premium quality 3D stickman animation',
@@ -93,6 +93,13 @@ const PAYMONGO = {
   apiBase: 'https://api.paymongo.com/v1'
 };
 
+/* ============ GOOGLE SHEETS + DRIVE (kapalit ng volume) ============ */
+const GOOGLE = {
+  enabled: String(process.env.GOOGLE_ENABLED || 'false') === 'true',
+  appsScriptUrl: process.env.GOOGLE_APPS_SCRIPT_URL || '',
+  sharedSecret: process.env.GOOGLE_SHARED_SECRET || ''
+};
+
 const PATHS = {
   root,
   data: path.join(root, 'data'),
@@ -103,4 +110,4 @@ const PATHS = {
   public: path.join(root, 'public')
 };
 
-module.exports = { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, PATHS };
+module.exports = { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, GOOGLE, PATHS };
