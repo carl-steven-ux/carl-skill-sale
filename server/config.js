@@ -93,12 +93,6 @@ const PAYMONGO = {
   apiBase: 'https://api.paymongo.com/v1'
 };
 
-/* ============ GOOGLE SHEETS + DRIVE (kapalit ng volume) ============ */
-const GOOGLE = {
-  enabled: String(process.env.GOOGLE_ENABLED || 'false') === 'true',
-  appsScriptUrl: process.env.GOOGLE_APPS_SCRIPT_URL || '',
-  sharedSecret: process.env.GOOGLE_SHARED_SECRET || ''
-};
 
 const PATHS = {
   root,
@@ -110,4 +104,4 @@ const PATHS = {
   public: path.join(root, 'public')
 };
 
-module.exports = { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, GOOGLE, PATHS };
+module.exports = { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, PATHS };
