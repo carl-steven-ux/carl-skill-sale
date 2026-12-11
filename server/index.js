@@ -25,11 +25,10 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, GOOGLE, PATHS } = require('./config');
+const { PRODUCTS, SALE, STORE, SERVER, MAIL, PAYMONGO, PATHS } = require('./config');
 const store = require('./store');
 const mailer = require('./mailer');
 const gcash = require('./gcash');
-const sheets = require('./googlesheet');
 
 store.ensure();
 
@@ -148,7 +147,6 @@ app.get('/api/sale', (req, res) => {
     openHour: SALE.openHour,
     lengthHours: SALE.lengthHours,
     gateway: gcash.gatewayReady(),
-    googleBackup: sheets.gasReady(),
     store: { brand: STORE.brand, email: STORE.email, gcashNumber: STORE.gcashNumber, gcashName: STORE.gcashName }
   });
 });
@@ -215,30 +213,6 @@ app.post('/api/orders', (req, res) => {
       };
       await store.create(order);
 
-      /* ===== SAVE DIN SA GOOGLE SHEET + DRIVE =====
-         Ito ang kapalit ng Railway Volume — hindi mawawala kahit
-         mag-restart o madelete ang server. */
-      if (sheets.gasReady()) {
-        try {
-          const buf = fs.readFileSync(req.file.path);
-          const b64 = buf.toString('base64');
-          const result = await sheets.appendOrder(
-            order, b64, req.file.mimetype, req.file.originalname
-          );
-          if (result.ok) {
-            await store.update(order.id, {
-              sheetRow: result.row || null,
-              receiptDriveUrl: result.driveUrl || null,
-              backedUp: 'google'
-            });
-          } else {
-            console.warn('[sheets] backup failed:', result.error);
-            await store.update(order.id, { backedUp: 'local-only', backupError: result.error });
-          }
-        } catch (e) {
-          console.warn('[sheets]', e.message);
-        }
-      }
 
       /* notify store owner */
       const adminMsg = mailer.renderAdminNewOrder(order, 'manual');
@@ -446,11 +420,6 @@ async function approveOrder(id, opts = {}) {
   });
 
   /* i-update din ang status sa Google Sheet */
-  if (sheets.gasReady()) {
-    sheets.updateOrderStatus(updated.id, 'approved', {
-      approvedAt: updated.approvedAt
-    }).catch(e => console.warn('[sheets] status sync:', e.message));
-  }
 
   /* AUTO-SEND SA CUSTOMER */
   const msg = mailer.renderCustomerApproved(updated);
@@ -512,7 +481,7 @@ app.post('/api/admin/orders/:id/undo', requireAdmin, async (req, res) => {
 
 /* ================= ADMIN READ ================= */
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
-  res.json({ ...store.stats(), sale: saleState(), mailMode: MAIL.mode, gateway: gcash.gatewayReady(), googleBackup: sheets.gasReady() });
+  res.json({ ...store.stats(), sale: saleState(), mailMode: MAIL.mode, gateway: gcash.gatewayReady() });
 });
 
 app.get('/api/admin/orders', requireAdmin, (req, res) => {
