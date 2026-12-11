@@ -2,8 +2,8 @@
 <html lang="fil">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Carl Skill Sale — Cartoon video skills para kay Claude</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<title>Carl Clips Skill — Premium animation kits para kay Claude</title>
 <meta name="description" content="Standard Kit ₱100 at bago: Premium Kit ₱359. Bayad via GCash, i-upload ang resibo, at automatic naming ipapadala ang file sa email mo pag na-approve.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0d0d15">
@@ -121,8 +121,8 @@
   /* ===== PAANO ===== */
   .paano-grid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start;margin:0 auto;text-align:left}
   .paano-video-col{position:sticky;top:calc(var(--nav-h) + 16px)}
-  .paano-video{position:relative;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);background:#0b0d16;aspect-ratio:9/16;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
-  .paano-video video{width:100%;height:100%;object-fit:cover;display:none;background:#0b0d16;position:relative;z-index:2}
+  .paano-video{position:relative;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);background:#0b0d16;aspect-ratio:9/16;max-width:340px;margin:0 auto;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
+  .paano-video video{width:100%;height:100%;object-fit:contain;display:none;background:#0b0d16;position:relative;z-index:2}
   .paano-video.ready video{display:block}
   .paano-video:not(.ready) .paano-controls,.paano-video:not(.ready) .paano-progress{display:none}
   .paano-fallback{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
@@ -280,7 +280,7 @@
     .logo-hero{width:150px;height:186px}
     .paano-grid{grid-template-columns:1fr;gap:18px}
     .paano-video-col{position:static;max-width:250px;margin:0 auto}
-    .paano-video{aspect-ratio:9/16}
+    .paano-video{aspect-ratio:16/9}
     .cart-bar{position:sticky;flex-direction:column;align-items:stretch;text-align:center}
     .cart-info{justify-content:center}
   }
@@ -321,6 +321,56 @@
   .fallback-title{font-weight:900;font-size:14px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
   .fallback-sub{color:rgba(255,255,255,.75);font-size:11px;margin-top:4px}
 
+
+  .sfx-toggle{background:var(--card,#171724);border:1px solid var(--border,#2b2b40);color:var(--text,#f5f5fa);
+    width:40px;height:40px;border-radius:999px;font-size:17px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;margin-left:8px;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease}
+  .sfx-toggle:hover{transform:scale(1.08);border-color:#ff8a1e}
+  .sfx-toggle.muted{opacity:.55}
+
+  /* ===== CCS TAP EFFECT ===== */
+  .ccs-ripple-layer{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+  .ccs-ripple{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);
+    background:radial-gradient(circle, var(--ccs-ripple-color, rgba(255,255,255,.35)) 0%,
+      rgba(255,255,255,0) 70%);
+    animation:ccsRipple .62s cubic-bezier(.22,.61,.36,1) forwards;will-change:transform,opacity}
+  @keyframes ccsRipple{
+    0%{transform:translate(-50%,-50%) scale(.15);opacity:.95}
+    60%{opacity:.55}
+    100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}
+  }
+  .ccs-squash{animation:ccsSquash .19s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes ccsSquash{
+    0%{transform:scale(1)}
+    35%{transform:scale(.955)}
+    100%{transform:scale(1)}
+  }
+  button, a, .product-card, .mini-btn, .tab, [role=button]{
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  button:active, .mini-btn:active, .tab:active{transform:scale(.97)}
+  .product-card:active{transform:scale(.985)}
+
+  /* ===== MOBILE POLISH ===== */
+  @media (max-width:640px){
+    html{-webkit-text-size-adjust:100%}
+    .wrap{padding-left:16px;padding-right:16px}
+    h1{font-size:clamp(26px,8.5vw,40px)!important;line-height:1.08}
+    h2{font-size:clamp(21px,6vw,30px)!important}
+    .sub{font-size:clamp(14px,4vw,17px)!important}
+    button,.btn,.mini-btn{min-height:46px;font-size:15px}
+    input,select,textarea{font-size:16px!important}   /* prevents iOS zoom-on-focus */
+    .product-card{padding:16px!important}
+    .paano-video{max-width:100%!important}
+    section{padding-top:38px;padding-bottom:38px}
+  }
+  @supports(padding:max(0px)){
+    .wrap{padding-left:max(16px,env(safe-area-inset-left));
+          padding-right:max(16px,env(safe-area-inset-right))}
+    body{padding-bottom:env(safe-area-inset-bottom)}
+  }
 </style>
 </head>
 <body>
@@ -339,7 +389,7 @@
       <span>CARL SKILL SALE</span>
       <span class="logo-badge" id="priceBadge">₱100 LANG</span>
     </div>
-    <div class="nav-actions">
+    <div class="nav-actions" data-sfx-anchor><button id="sfxToggle" class="sfx-toggle" type="button" data-nosound aria-label="I-mute ang tunog">🔊</button>
       <div class="lang-toggle" role="group" aria-label="Language">
         <button type="button" id="btnEn" onclick="setLang('en')">EN</button>
         <button type="button" id="btnTl" class="active" onclick="setLang('tl')">TL</button>
@@ -420,11 +470,11 @@
               <div class="poster-steps">
                 <span>1</span><span>2</span><span>3</span><span>4</span>
               </div>
-              <div class="poster-title">CARL<br>SKILL<br>SALE</div>
+              <div class="poster-title">CARL<br>CLIPS<br>SKILL</div>
               <div class="poster-sub" data-tl="GANITO KADALI" data-en="THIS EASY">GANITO KADALI</div>
             </div>
             <div class="tv-badge" data-tl="TUTORIAL" data-en="TUTORIAL">TUTORIAL</div>
-            <div class="tv-watermark">CARL SKILL SALE</div>
+            <div class="tv-watermark">CARL CLIPS SKILL</div>
             <div class="fallback-inner">
               <div class="fallback-icon">▶</div>
               <div class="fallback-title" data-tl="Panoorin ang tutorial" data-en="Watch the tutorial">Panoorin ang tutorial</div>
@@ -573,5 +623,6 @@
 
 <div id="toast">✅ Na-copy na!</div>
 <script src="/app.js"></script>
+  <script src="/sfx.js"></script>
 </body>
 </html>

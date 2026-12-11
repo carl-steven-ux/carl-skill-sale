@@ -345,9 +345,11 @@ function submitOrder() {
       btn.innerHTML = original;
       if (!res.ok) {
         setStatus('err', '<span class="big">' + t('Hindi natuloy', 'Could not send') + '</span>' + escapeHtml(res.data.error || 'Error'));
+        document.dispatchEvent(new Event('ccs:error'));
         return;
       }
       lastOrderId = res.data.order.id;
+      document.dispatchEvent(new Event('ccs:success'));
       confettiBurst(window.innerWidth / 2, window.innerHeight * 0.55, 70);
       setStatus('ok',
         '<span class="big">✅ ' + t('Natanggap na ang order mo!', 'Order received!') + '</span>' +
