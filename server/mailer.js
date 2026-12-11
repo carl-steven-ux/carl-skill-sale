@@ -153,7 +153,43 @@ function writeOutbox(to, subject, text, html) {
  * @param {object} msg { to, subject, text, html }
  * @returns {Promise<{ok:boolean, mode:string, file?:string, error?:string}>}
  */
+/* ===== HTTPS email API (Brevo) — gumagana kahit blocked ang SMTP ports ===== */
+async function sendViaBrevo(msg) {
+  const body = {
+    sender: { email: MAIL.brevoSender, name: STORE.brand },
+    to: [{ email: msg.to }],
+    subject: msg.subject,
+    htmlContent: msg.html,
+    textContent: msg.text
+  };
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': MAIL.brevoApiKey,
+      'content-type': 'application/json',
+      accept: 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Brevo ${res.status}: ${txt.slice(0, 200)}`);
+  }
+  return true;
+}
+
 async function send(msg) {
+  /* mode 'brevo' = HTTPS API (inirerekomenda sa Railway) */
+  if (MAIL.mode === 'brevo') {
+    try {
+      await sendViaBrevo(msg);
+      return { ok: true, mode: 'brevo' };
+    } catch (err) {
+      const file = writeOutbox(msg.to, msg.subject, msg.text, msg.html);
+      console.error('[mail] Brevo failed:', err.message);
+      return { ok: false, mode: 'brevo', file, error: err.message };
+    }
+  }
   if (MAIL.mode !== 'smtp') {
     const file = writeOutbox(msg.to, msg.subject, msg.text, msg.html);
     return { ok: true, mode: 'log', file };
